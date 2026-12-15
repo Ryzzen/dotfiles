@@ -252,5 +252,28 @@ return {
 			workspace_required = true,
 		}
 		vim.lsp.enable("phpactor")
+
+		-- C# : roslyn.nvim prend la main des Neovim 0.12 (voir plugins/csharp.lua).
+		-- En 0.11, omnisharp assure le minimum : completion, diagnostics,
+		-- navigation. Il est plus lent et ne rend pas les analyseurs du build.
+		if vim.fn.has("nvim-0.12") == 0 then
+			vim.lsp.config["omnisharp"] = {
+				capabilities = capabilities,
+				cmd = { "omnisharp", "-z", "--hostPID", tostring(vim.fn.getpid()),
+					"DotNet:enablePackageRestore=false", "--encoding", "utf-8",
+					"--languageserver" },
+				filetypes = { "cs", "vb" },
+				root_markers = { "*.sln", "*.slnx", "*.csproj", ".git" },
+				settings = {
+					FormattingOptions = { EnableEditorConfigSupport = true },
+					RoslynExtensionsOptions = {
+						EnableAnalyzersSupport = true,
+						EnableImportCompletion = true,
+						AnalyzeOpenDocumentsOnly = false,
+					},
+				},
+			}
+			vim.lsp.enable("omnisharp")
+		end
 	end,
 }

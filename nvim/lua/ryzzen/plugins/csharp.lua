@@ -12,6 +12,9 @@
 return {
 	"seblyng/roslyn.nvim",
 	ft = "cs",
+	-- Le plugin exige Neovim 0.12. En deca, c'est omnisharp qui prend le relais,
+	-- declare dans lsp/lspconfig.lua. Les deux ne tournent jamais ensemble.
+	cond = vim.fn.has("nvim-0.12") == 1,
 	opts = {
 		-- Cherche la solution au-delà du dossier courant, pour ne pas avoir à
 		-- choisir quand il n'y en a qu'une.
