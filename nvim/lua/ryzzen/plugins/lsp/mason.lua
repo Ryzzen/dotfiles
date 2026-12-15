@@ -25,8 +25,9 @@ return {
 		})
 
 		-- C# : qui tient le serveur dépend de la version de Neovim. À partir de
-		-- 0.12 c'est roslyn.nvim (plugins/csharp.lua) ; en deçà, omnisharp, déclaré
-		-- dans lsp/lspconfig.lua sous la même condition. Les deux listes ci-dessous
+		-- 0.12 c'est roslyn.nvim (plugins/csharp.lua), dont le binaire vient de
+		-- nix et non de Mason ; en deçà, omnisharp, déclaré dans lsp/lspconfig.lua
+		-- sous la même condition et installé par Mason. Les listes ci-dessous
 		-- suivent ce partage, pour qu'un seul des deux serveurs soit installé.
 		local roslyn_era = vim.fn.has("nvim-0.12") == 1
 
@@ -59,10 +60,10 @@ return {
 
 			-- mason-lspconfig 2.x active d'office tout paquet installé qui porte un
 			-- nom lspconfig : automatic_enable, vrai par défaut. Le registre associe
-			-- roslyn-language-server à `roslyn_ls`, dont le cmd par défaut est
-			-- `Microsoft.CodeAnalysis.LanguageServer`, un binaire que Mason n'écrit
-			-- pas. Sans cette exclusion, chaque buffer C# démarre un second client
-			-- en plus de celui de roslyn.nvim, et échoue à le lancer.
+			-- roslyn-language-server à `roslyn_ls`. Ce paquet n'est plus demandé
+			-- ci-dessous, mais mason-lspconfig part de ce qui est *installé*, et il
+			-- peut rester posé d'avant. Sans cette exclusion, chaque buffer C#
+			-- démarrerait un second client à côté de celui de roslyn.nvim.
 			automatic_enable = { exclude = { "roslyn_ls" } },
 		})
 
@@ -81,13 +82,10 @@ return {
 			"netcoredbg",
 		}
 
-		if roslyn_era then
-			-- Serveur Roslyn, piloté par plugins/csharp.lua. Le registre Mason le
-			-- nomme `roslyn-language-server` et non `roslyn` : un nom inconnu est
-			-- ignoré sans message au démarrage. C'est un paquet nuget, donc son
-			-- installation passe par la CLI dotnet, voir nix-config baseline.nix.
-			table.insert(tools, "roslyn-language-server")
-		end
+		-- Pas de `roslyn-language-server` ici : le paquet Mason vise net10.0, et
+		-- aucun runtime 10 utilisable sur ce poste ne le satisfait. Le serveur
+		-- Roslyn vient de nix (pkgs.roslyn-ls), voir plugins/csharp.lua et
+		-- nix-config home-manager/baseline.nix.
 
 		mason_tool_installer.setup({
 			ensure_installed = tools,
