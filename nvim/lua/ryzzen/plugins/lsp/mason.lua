@@ -57,6 +57,10 @@ return {
 				"nixpkgs-fmt",
 				"clang-format",
 				"cpplint",
+				-- C# : serveur Roslyn (voir plugins/csharp.lua) et debogueur .NET
+				-- (voir plugins/dap-dotnet.lua).
+				"roslyn",
+				"netcoredbg",
 			},
 		})
 	end,
