@@ -6,7 +6,11 @@
 -- .editorconfig remontent donc dans l'éditeur, au lieu d'apparaître seulement
 -- au `dotnet build`.
 --
--- Le serveur s'installe par Mason : `:MasonInstall roslyn`.
+-- Le serveur s'installe par Mason sous le nom que porte le registre,
+-- `roslyn-language-server` et non `roslyn` : `:MasonInstall
+-- roslyn-language-server`. C'est un paquet nuget, donc la CLI dotnet doit être
+-- sur le PATH de neovim pour l'installer comme pour le faire tourner. Elle y
+-- est mise par nix-config, home-manager/baseline.nix, extraPackages.
 -- Il n'est lancé que sur un buffer C#.
 
 return {
