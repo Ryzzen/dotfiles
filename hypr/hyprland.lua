@@ -99,13 +99,12 @@ hl.layer_rule({ name = "no-anim-hyprpicker", match = { namespace = "hyprpicker" 
 hl.layer_rule({ name = "no-anim-selection",  match = { namespace = "selection" },  no_anim = true })
 
 hl.window_rule({ name = "ws2-chromium",  match = { class = "^(chromium-browser)$" }, workspace = "2" })
-hl.window_rule({ name = "ws5-discord",   match = { class = "^(discord)$" },          workspace = "5" })
+hl.window_rule({ name = "ws10-discord",  match = { class = "^(discord)$" },          workspace = "10" })
 hl.window_rule({ name = "ws5-thunderbird", match = { class = "^(thunderbird)$" },    workspace = "5" })
 -- Matched on class, not title: the title rule this replaces only fired for
 -- "Spotify Premium", so a free account (or a window whose title was not set yet)
 -- landed wherever happened to be focused. Class is set before the surface maps.
-hl.window_rule({ name = "ws6-spotify",   match = { class = "^(spotify)$" },   workspace = "6" })
-hl.window_rule({ name = "ws7-obsidian",  match = { class = "^(obsidian)$" },  workspace = "7" })
+hl.window_rule({ name = "ws9-spotify",   match = { class = "^(spotify)$" },   workspace = "9" })
 hl.window_rule({ name = "ws8-virtviewer", match = { class = "^(virt-viewer)$" }, workspace = "8" })
 hl.window_rule({ name = "float-floatterm", match = { class = "^(floatterm)$" }, float = true })
 
