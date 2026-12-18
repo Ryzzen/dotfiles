@@ -32,9 +32,14 @@ return {
 		local roslyn_era = vim.fn.has("nvim-0.12") == 1
 
 		-- list of servers for mason to install
+		--
+		-- Pas de `html` : vscode-html-language-server vient de nix
+		-- (vscode-langservers-extracted, voir baseline.nix), comme marksman et
+		-- harper-ls. Il est configure dans lsp/lspconfig.lua, et roslyn.nvim en
+		-- depend pour le balisage des .razor — trop central pour dependre d'un
+		-- paquet Mason qu'un :MasonUninstall ferait disparaitre.
 		local lsp_servers = {
 			-- "tsserver",
-			"html",
 			"cssls",
 			"tailwindcss",
 			"svelte",

@@ -7,17 +7,24 @@
 -- au `dotnet build`.
 --
 -- Le binaire ne vient PAS de Mason mais de nix, comme marksman : nix-config,
--- home-manager/baseline.nix, extraPackages, pkgs.roslyn-ls. Le paquet Mason
--- `roslyn-language-server` est un binaire .NET autonome qui vise net10.0, et
--- aucun runtime 10 utilisable ici ne le satisfait. Le binaire de nix s'appelle
+-- home-manager/baseline.nix, extraPackages, pkgs.roslyn-ls — et depuis l'input
+-- de flake roslyn_nixpkgs, pas de nixpkgs 25.05, qui n'en a que la 5.0 quand
+-- roslyn.nvim exige 5.12.0-1.26453.19 au minimum. Le binaire de nix s'appelle
 -- `Microsoft.CodeAnalysis.LanguageServer` et est sur le PATH de neovim.
--- Il n'est lancé que sur un buffer C#.
+--
+-- Il est lancé sur un buffer C# ET sur un buffer razor : lsp/roslyn.lua du
+-- greffon déclare bien filetypes = { "cs", "razor" }, mais c'est le `ft` lazy
+-- ci-dessous qui décide si le greffon est chargé du tout. Tant qu'il valait
+-- "cs", ouvrir un .razor ne chargeait rien, donc le vim.lsp.enable("roslyn")
+-- de son plugin/ ne tournait jamais et le seul client attaché était
+-- tailwindcss — qui revendique `razor` dans ses filetypes par défaut et ne
+-- répond rien d'utile. Voir lsp/lspconfig.lua, où razor lui est retiré.
 
 local roslyn_era = vim.fn.has("nvim-0.12") == 1
 
 return {
 	"seblyng/roslyn.nvim",
-	ft = "cs",
+	ft = { "cs", "razor" },
 	-- Le plugin exige Neovim 0.12. En deca, c'est omnisharp qui prend le relais,
 	-- declare dans lsp/lspconfig.lua. Les deux ne tournent jamais ensemble.
 	cond = roslyn_era,
@@ -40,11 +47,16 @@ return {
 		end
 
 		vim.lsp.config("roslyn", {
-			-- Le cmd par défaut du greffon vise le serveur 5.12 de Mason :
-			-- --daemon-mode et --clientProcessId, que la 5.0 de nixpkgs ne
-			-- connaît pas, et pas de --logLevel, qu'elle exige. D'où ce cmd
+			-- Le cmd par défaut du greffon vise le client mince nuget
+			-- `roslyn-language-server`, pas le binaire nix, et lui passe
+			-- --daemon-mode, que le serveur ne connaît pas (il s'appelle
+			-- --daemon, et c'est le client mince qui le passe). D'où ce cmd
 			-- complet ; il remplace celui de lsp/roslyn.lua, les listes n'étant
 			-- pas fusionnées élément par élément par vim.lsp.config.
+			-- Relevé sur `Microsoft.CodeAnalysis.LanguageServer --help` en
+			-- 5.13.0-1.26519.8 et en 5.14.0-1.26561.8 : --stdio, --logLevel et
+			-- --extensionLogDirectory sont toujours là, --daemon-mode toujours
+			-- pas.
 			cmd = {
 				"Microsoft.CodeAnalysis.LanguageServer",
 				"--stdio",

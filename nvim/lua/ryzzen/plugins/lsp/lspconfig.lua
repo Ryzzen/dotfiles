@@ -140,6 +140,50 @@ return {
 		}
 		vim.lsp.enable("emmet_ls")
 
+		-- html : vscode-html-language-server, de nix (baseline.nix,
+		-- extraPackages, pkgs.vscode-langservers-extracted) et non de Mason,
+		-- comme marksman. Il sert les .html, et surtout le volet balisage des
+		-- .razor : roslyn-ls renvoie le HTML d'un razor dans un buffer virtuel
+		-- `<fichier>__virtual.html`, et roslyn.nvim y transfère hover,
+		-- completion et consorts à un client cherché sous le nom exact "html"
+		-- (roslyn.nvim, lua/roslyn/razor/types.lua, html_lsp_name). Sans ce
+		-- client-là, le .razor s'ouvre mais toute requête sur le balisage rend
+		-- vide. Voir plugins/csharp.lua.
+		--
+		-- snippetSupport : le serveur ne rend aucune completion sans lui, c'est
+		-- documenté dans le lsp/html.lua de nvim-lspconfig.
+		--
+		-- single_file_support : le buffer virtuel porte le nom d'un fichier qui
+		-- n'existe pas sur le disque ; sans cela, pas de root, pas de client.
+		local html_capabilities = vim.deepcopy(capabilities)
+		html_capabilities.textDocument.completion.completionItem.snippetSupport = true
+		vim.lsp.config["html"] = {
+			capabilities = html_capabilities,
+			cmd = { "vscode-html-language-server", "--stdio" },
+			filetypes = { "html", "templ" },
+			root_markers = { "package.json", ".git" },
+			single_file_support = true,
+		}
+		vim.lsp.enable("html")
+
+		-- tailwindcss revendique `razor` et `aspnetcorerazor` dans les filetypes
+		-- par defaut de nvim-lspconfig, et son root_dir retombe sur `.git` : il
+		-- s'attache donc a tout .razor d'un depot git, Tailwind ou pas. Sur
+		-- gemtrack-programmer (ni tailwind.config.*, ni package.json) il etait le
+		-- SEUL client du buffer, et il repond nil a `hover` et n'annonce pas
+		-- `definition` — d'ou « No information available » et « not supported by
+		-- any server activated for this buffer ». Le balisage d'un razor revient
+		-- a roslyn + html ; tailwindcss garde tous ses autres filetypes.
+		-- Filtre plutot que liste recopiee : la liste amont fait cinquante
+		-- entrees et bouge.
+		local tailwind_filetypes = vim.tbl_filter(function(ft)
+			return ft ~= "razor" and ft ~= "aspnetcorerazor"
+		end, vim.lsp.config.tailwindcss.filetypes or {})
+		vim.lsp.config["tailwindcss"] = {
+			capabilities = capabilities,
+			filetypes = tailwind_filetypes,
+		}
+
 		vim.lsp.config["luals"] = {
 			cmd = { "lua-language-server" },
 			filetypes = { "lua" },

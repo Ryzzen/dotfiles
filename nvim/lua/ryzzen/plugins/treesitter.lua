@@ -30,6 +30,18 @@ return {
 				"markdown",
 				"markdown_inline",
 				"regex",
+				-- C# / Blazor. Les quatre, et pas seulement razor : un .razor est
+				-- presque entierement du balisage, et queries/razor/injections.scm
+				-- confie ce balisage au parser `html` et les commentaires au parser
+				-- `comment`. Sans eux razor ne colore que ses propres directives et
+				-- le fichier sort nu. c_sharp porte les blocs @code et @{ }.
+				-- Declares ici parce que auto_install ne posait que razor et
+				-- c_sharp : il installe le parser du filetype, jamais ceux que ses
+				-- injections appellent.
+				"razor",
+				"html",
+				"comment",
+				"c_sharp",
 			},
 			auto_install = true,
 
